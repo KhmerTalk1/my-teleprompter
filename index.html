@@ -2,30 +2,96 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Teleprompter</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pro Teleprompter</title>
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <style>
-        body { background: #000; color: #fff; font-family: sans-serif; overflow: hidden; }
-        #prompt-container { 
-            height: 100vh; display: flex; align-items: flex-end; 
-            font-size: 5rem; line-height: 1.5; padding: 0 50px;
+        :root { --bg: #000; --text: #fff; --accent: #2ecc71; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow-x: hidden; }
+        
+        /* UI Overlay */
+        #controls { 
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(30, 30, 30, 0.9); padding: 15px; display: flex; 
+            flex-wrap: wrap; gap: 15px; align-items: center; justify-content: center;
         }
-        /* Mirror effect for professional glass teleprompters */
+        textarea { width: 90%; height: 120px; border-radius: 8px; padding: 10px; font-size: 16px; }
+        button { padding: 12px 24px; border-radius: 25px; border: none; font-weight: bold; cursor: pointer; }
+        .btn-play { background: var(--accent); color: white; }
+        .btn-stop { background: #e74c3c; color: white; }
+        
+        /* The Text Area */
+        #display-area { 
+            padding-top: 250px; padding-bottom: 80vh; 
+            font-size: 5rem; font-weight: bold; line-height: 1.4;
+            transition: transform 0.3s; width: 90%; margin: 0 auto;
+        }
         .mirrored { transform: scaleX(-1); }
+        
+        /* Marker to help eye alignment */
+        #guide { 
+            position: fixed; top: 50%; left: 0; width: 40px; height: 40px; 
+            border-top: 20px solid transparent; border-bottom: 20px solid transparent; 
+            border-left: 30px solid var(--accent); pointer-events: none; z-index: 99;
+        }
     </style>
 </head>
 <body>
-    <div id="prompt-container">
-        <div id="text">Your script starts here... scroll to read.</div>
-    </div>
-    <script>
-        let speed = 2;
-        function scroll() {
-            window.scrollBy(0, speed);
-            requestAnimationFrame(scroll);
+
+<div id="controls">
+    <textarea id="scriptInput" placeholder="Paste your script here..."></textarea>
+    <br>
+    <button class="btn-play" onclick="startScroll()">START</button>
+    <button class="btn-stop" onclick="stopScroll()">STOP</button>
+    <label>Speed: <input type="range" id="speedRange" min="1" max="10" value="2"></label>
+    <button onclick="toggleMirror()">Flip Text (Mirror)</button>
+    <button onclick="updateText()">Update Script</button>
+</div>
+
+<div id="guide"></div>
+<div id="display-area" id="promptText">Your script will appear here. Press Update Script to begin.</div>
+
+<script>
+    let scrollInterval;
+    const display = document.getElementById('display-area');
+    const input = document.getElementById('scriptInput');
+    const speedInput = document.getElementById('speedRange');
+
+    function updateText() {
+        display.innerText = input.value || "Please enter some text in the box above.";
+        window.scrollTo(0, 0);
+    }
+
+    function startScroll() {
+        if (scrollInterval) return;
+        scrollInterval = setInterval(() => {
+            window.scrollBy(0, parseInt(speedInput.value));
+            // Stop if reached end
+            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight) {
+                stopScroll();
+            }
+        }, 30);
+    }
+
+    function stopScroll() {
+        clearInterval(scrollInterval);
+        scrollInterval = null;
+    }
+
+    function toggleMirror() {
+        display.classList.toggle('mirrored');
+    }
+    
+    // Auto-hide controls when scrolling starts for a clean look
+    window.addEventListener('scroll', () => {
+        if(window.scrollY > 100) {
+            document.getElementById('controls').style.opacity = "0.2";
+        } else {
+            document.getElementById('controls').style.opacity = "1";
         }
-        window.onclick = () => scroll(); // Tap to start
-    </script>
+    });
+</script>
+
 </body>
 </html>
