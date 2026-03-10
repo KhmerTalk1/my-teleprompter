@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Teleprompter</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <style>
+        body { background: #000; color: #fff; font-family: sans-serif; overflow: hidden; }
+        #prompt-container { 
+            height: 100vh; display: flex; align-items: flex-end; 
+            font-size: 5rem; line-height: 1.5; padding: 0 50px;
+        }
+        /* Mirror effect for professional glass teleprompters */
+        .mirrored { transform: scaleX(-1); }
+    </style>
+</head>
+<body>
+    <div id="prompt-container">
+        <div id="text">Your script starts here... scroll to read.</div>
+    </div>
+    <script>
+        let speed = 2;
+        function scroll() {
+            window.scrollBy(0, speed);
+            requestAnimationFrame(scroll);
+        }
+        window.onclick = () => scroll(); // Tap to start
+    </script>
+</body>
+</html>
